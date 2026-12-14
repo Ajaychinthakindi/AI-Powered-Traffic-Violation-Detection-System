@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+venv/
+*.py[cod]
+*.pt
+*.onnx
+*.jpg
+*.png
+*.mp4
+instance/
+.env

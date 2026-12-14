@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sentinel | Traffic Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2.2') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">S</span><span><b>sentinel</b><small>TRAFFIC INTELLIGENCE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+      <a class="nav" href="#monitor"><span class="nav-icon">◉</span> Live monitor <i class="live-dot"></i></a>
+      <a class="nav" href="#events"><span class="nav-icon">▤</span> Violation events <span class="nav-count" id="sideCount">0</span></a>
+      <div class="side-label second">TOOLS</div>
+      <a class="nav" href="#settings"><span class="nav-icon">⚙</span> Detection settings</a>
+      <div class="side-bottom"><div class="server-indicator"><span id="serverDot" class="status-dot"></span><span><b id="serverLabel">Starting detector</b><small id="modelLabel">Loading model…</small></span></div><div class="version">LOCAL INSTANCE <span>V1.0.0</span></div></div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar"><div class="crumb">Operations <span>/</span> <b>Overview</b></div><div class="top-right"><span class="local-badge"><i></i> LOCAL PROCESSING</span><div class="avatar">OP</div></div></header>
+      <section class="page-head"><div><div class="eyebrow"><span class="eyebrow-line"></span> TRAFFIC SAFETY OPERATIONS</div><h1>Detection overview</h1><p>Monitor traffic, review flagged events, and keep evidence organized.</p></div><div class="head-actions"><span class="date-chip" id="dateLabel">—</span><a class="button button-quiet" href="/api/export.csv">↓ &nbsp;Export events</a></div></section>
+
+      <section class="metrics">
+        <article class="metric"><div class="metric-top"><span>VIOLATIONS FLAGGED</span><span class="metric-symbol orange">!</span></div><div class="metric-value" id="totalEvents">0</div><div class="metric-note"><span class="accent-orange">●</span> Review queue total</div></article>
+        <article class="metric"><div class="metric-top"><span>AWAITING REVIEW</span><span class="metric-symbol yellow">◷</span></div><div class="metric-value" id="pendingEvents">0</div><div class="metric-note">Needs an operator decision</div></article>
+        <article class="metric"><div class="metric-top"><span>VEHICLES SEEN</span><span class="metric-symbol blue">⌑</span></div><div class="metric-value" id="vehiclesSeen">0</div><div class="metric-note">Across analyzed frames</div></article>
+        <article class="metric"><div class="metric-top"><span>PLATES EXTRACTED</span><span class="metric-symbol green">▤</span></div><div class="metric-value" id="platesSeen">0</div><div class="metric-note">OCR matches in this session</div></article>
+      </section>
+
+      <section class="panel lookup-panel" id="vehicleLookup">
+        <div class="panel-head"><div><div class="panel-title">Vehicle history lookup <span class="mini-tag">LOCAL RECORDS</span></div><div class="panel-subtitle">Search saved detections by number plate</div></div></div>
+        <div class="lookup-form"><div class="lookup-field"><span>▤</span><input id="plateSearch" type="search" maxlength="20" placeholder="Enter number plate, e.g. KA01AB1234" autocomplete="off"><button class="button button-primary" id="searchPlate">Search vehicle</button></div><small>Shows this app’s saved and operator-reviewed records. It does not query government or external challan databases.</small></div>
+        <div id="vehicleResult" class="vehicle-result"><div class="lookup-empty"><span>⌕</span>Enter a plate to see its recorded violation and challan history.</div></div>
+      </section>
+
+      <section class="work-grid" id="monitor">
+        <article class="panel monitor-panel">
+          <div class="panel-head"><div><div class="panel-title">Live detection monitor <span class="live-pill"><i></i> LIVE</span></div><div class="panel-subtitle">Camera feed with real-time object annotations</div></div><button class="icon-button" title="Monitor information">···</button></div>
+          <div class="feed" id="feed"><video id="video" autoplay playsinline muted></video><img id="resultImage" alt="Detection output"><div class="feed-empty" id="feedEmpty"><div class="feed-crosshair">⌖</div><b>Connect a camera or analyze an image</b><span>Detections and event evidence will appear here</span></div><div class="feed-overlay"><span><i class="live-dot"></i> <b id="feedMode">FEED OFFLINE</b></span><span id="feedResolution">— × —</span></div></div>
+          <div class="monitor-controls"><button class="button button-primary" id="cameraBtn"><span>◉</span> Start camera</button><label class="button button-quiet upload-button">↑ &nbsp;Analyze image<input id="imageInput" type="file" accept="image/*" hidden></label><button class="button button-quiet" id="stopBtn" disabled>Stop feed</button><span class="fps" id="fpsLabel">— FPS</span></div>
+          <div class="detector-strip"><div><span class="strip-dot"></span><span>OBJECTS</span><b id="objectCount">0</b></div><div><span class="strip-dot yellow-dot"></span><span>VIOLATIONS</span><b id="frameViolations">0</b></div><div><span class="strip-dot blue-dot"></span><span>SIGNAL</span><b id="signalState">—</b></div><div><span class="strip-dot green-dot"></span><span>PLATE</span><b class="plate-read" id="plateValue">—</b></div></div>
+        </article>
+
+        <article class="panel events-panel" id="events">
+          <div class="panel-head events-heading"><div><div class="panel-title">Recent events <span class="count-chip" id="eventChip">0</span></div><div class="panel-subtitle">Review model generated candidates</div></div><button class="text-button" id="refreshEvents">↻ Refresh</button></div>
+          <div class="event-filters"><button class="filter active" data-filter="All">All <span id="allCount">0</span></button><button class="filter" data-filter="Review required">Review <span id="reviewCount">0</span></button><button class="filter" data-filter="Confirmed">Confirmed <span id="confirmedCount">0</span></button><button class="filter" data-filter="Dismissed">Dismissed <span id="dismissedCount">0</span></button></div>
+          <div class="event-list" id="eventList"><div class="empty-events"><span>◇</span><b>No events yet</b><small>Start a camera or analyze an image to create detections.</small></div></div>
+        </article>
+      </section>
+
+      <section class="lower-grid" id="settings">
+        <article class="panel feature-panel"><div class="panel-head"><div><div class="panel-title">Detection capabilities</div><div class="panel-subtitle">Enabled modules for this workspace</div></div><span class="mini-tag">AI PIPELINE</span></div><div class="capabilities">
+          <div class="capability"><div class="cap-icon cap-cyan">⌖</div><div><b>Object detection</b><small>People, motorcycles, cars, buses, trucks, traffic lights</small></div><span class="module-state active-state">ACTIVE</span></div>
+          <div class="capability"><div class="cap-icon cap-orange">◉</div><div><b>Helmet & rider violations</b><small id="helmetModuleText">Connect a dedicated helmet model for helmet classification</small></div><span class="module-state" id="helmetState">OPTIONAL</span></div>
+          <div class="capability"><div class="cap-icon cap-green">▤</div><div><b>Number plate OCR</b><small id="ocrModuleText">OCR loads on first analysis; plate model improves localization</small></div><span class="module-state active-state" id="ocrState">ON DEMAND</span></div>
+          <div class="capability"><div class="cap-icon cap-purple">↗</div><div><b>Signal crossing</b><small>Red signal and configurable stop-line crossing candidates</small></div><span class="module-state active-state">ACTIVE</span></div>
+        </div></article>
+        <article class="panel settings-panel"><div class="panel-head"><div><div class="panel-title">Quick settings</div><div class="panel-subtitle">Tune the camera crossing line</div></div><span class="settings-gear">⚙</span></div><label class="setting-label" for="lineSlider">Stop line position <b id="lineValue">72%</b></label><input id="lineSlider" type="range" min="25" max="95" value="72"><div class="range-labels"><span>TOP OF FRAME</span><span>BOTTOM OF FRAME</span></div><div class="setting-hint">The line is drawn over the live feed. Crossing events require a tracked vehicle and a red-looking traffic light.</div><button class="button button-quiet save-settings" id="saveSettings">Save stop line</button></article>
+      </section>
+      <footer>Sentinel Traffic Intelligence <span>•</span> Detection results are candidates for human review.</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='app.js', v='2.2') }}"></script>
+</body>
+</html>
